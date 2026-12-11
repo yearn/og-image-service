@@ -1,7 +1,6 @@
 import { toFiniteNumber } from './number'
 
 const DEFAULT_KONG_REST_URL = 'https://kong.yearn.fi/api/rest'
-const DEFAULT_YDAEMON_BASE_URL = 'https://ydaemon.yearn.fi'
 
 function pickNumber(...values: unknown[]): number {
   for (const value of values) {
@@ -36,24 +35,12 @@ function getKongRestBaseUrl(): string {
   return normalizeHttpsBaseUrl(process.env.KONG_REST_URL, DEFAULT_KONG_REST_URL)
 }
 
-function getYDaemonBaseUrl(): string {
-  return normalizeHttpsBaseUrl(process.env.YDAEMON_BASE_URI, DEFAULT_YDAEMON_BASE_URL)
-}
-
 export async function fetchKongVaultSnapshot(
   chainID: string,
   address: string
 ): Promise<any | null> {
   const kongBaseUrl = getKongRestBaseUrl()
   return fetchJson(`${kongBaseUrl}/snapshot/${chainID}/${address}`)
-}
-
-async function fetchYDaemonVault(
-  chainID: string,
-  address: string
-): Promise<any | null> {
-  const yDaemonBaseUrl = getYDaemonBaseUrl()
-  return fetchJson(`${yDaemonBaseUrl}/${chainID}/vaults/${address}`)
 }
 
 async function fetchJson(
@@ -72,29 +59,6 @@ async function fetchJson(
     return await res.json()
   } catch {
     return null
-  }
-}
-
-function normalizeYDaemonVault(vault: any): any | null {
-  if (!vault?.address) return null
-
-  const chainID = pickNumber(vault.chainID, vault.chainId)
-  if (!chainID) return null
-
-  return {
-    ...vault,
-    chainID,
-    token: vault.token
-      ? {
-          ...vault.token,
-          decimals: pickNumber(vault.token.decimals, vault.decimals, 18),
-        }
-      : {
-          address: vault.address,
-          name: vault.name || 'Vault Token',
-          symbol: vault.symbol || '',
-          decimals: pickNumber(vault.decimals, 18),
-        },
   }
 }
 
@@ -190,11 +154,7 @@ export function normalizeKongVaultSnapshot(snapshot: any): any | null {
 
 export async function fetchVaultData(chainID: string, address: string) {
   const snapshot = await fetchKongVaultSnapshot(chainID, address)
-  const normalizedSnapshot = normalizeKongVaultSnapshot(snapshot)
-  if (normalizedSnapshot) return normalizedSnapshot
-
-  const vault = await fetchYDaemonVault(chainID, address)
-  return normalizeYDaemonVault(vault)
+  return normalizeKongVaultSnapshot(snapshot)
 }
 
 export async function fetchKatanaAprs(): Promise<any | null> {
@@ -239,16 +199,5 @@ export async function fetchYBoldApr(
     }
   }
 
-  const st = normalizeYDaemonVault(await fetchYDaemonVault(chainID, stakingAddress))
-  if (!st?.apr) return null
-  return {
-    estimatedAPY:
-      maxDefined(
-        toFiniteNumber(st.apr.points?.weekAgo),
-        toFiniteNumber(st.apr.forwardAPR?.netAPR)
-      ) ??
-      toFiniteNumber(st.apr.netAPR) ??
-      0,
-    historicalAPY: st.apr.netAPR || 0,
-  }
+  return null
 }
