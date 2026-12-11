@@ -21,7 +21,7 @@ describe('yvUSD helpers', () => {
     ).toBe(false)
   })
 
-  test('prefers APR service apy over yDaemon forward/net APR', () => {
+  test('prefers APR service apy over vault forward/net APR', () => {
     expect(
       resolveYvUsdEstimatedApy(
         { apy: '0.1234' },
@@ -30,7 +30,7 @@ describe('yvUSD helpers', () => {
     ).toBe(0.1234)
   })
 
-  test('falls back to yDaemon APR values when APR service is unavailable', () => {
+  test('falls back to vault APR values when APR service is unavailable', () => {
     expect(
       resolveYvUsdEstimatedApy(null, {
         apr: { forwardAPR: { netAPR: 0.08 }, netAPR: 0.07 },
