@@ -61,4 +61,4 @@ Review values and addresses in the design exports are fixtures, not live measure
 
 ## Automated checks
 
-Pull requests and pushes to `main` run `bun test` and `bun run lint` before the Vercel deployment job. A failed check skips deployment. Dependencies are installed from the frozen lockfile with lifecycle scripts disabled.
+Pull requests and pushes to `main` run `bun test` and `bun run lint` before the Cloudflare deployment job. A failed check skips deployment. Dependencies are installed from the frozen lockfile with lifecycle scripts disabled.
